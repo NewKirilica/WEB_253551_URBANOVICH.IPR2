@@ -1,0 +1,24 @@
+.page {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+}
+
+.sidebar {
+    width: 220px;
+    background-color: #f8f9fa;
+    border-right: 1px solid #e9ecef;
+    padding: 1rem;
+}
+
+.content {
+    padding-top: 1rem;
+}
+
+.top-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    height: 3.5rem;
+    border-bottom: 1px solid #e9ecef;
+}

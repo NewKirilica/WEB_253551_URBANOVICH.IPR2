@@ -1,0 +1,37 @@
+@using WEB_253551_URBANOVICH.Blazor.Services
+@using WEB_253551_URBANOVICH.Domain.Entities
+
+@implements IDisposable
+
+@code {
+    [CascadingParameter] public IDataService DataService { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        DataService.DataChanged += OnDataChanged;
+    }
+
+    private void OnDataChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        DataService.DataChanged -= OnDataChanged;
+    }
+
+    private async Task OnCategoryChanged(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString();
+        await DataService.SetCategoryAsync(string.IsNullOrWhiteSpace(value) ? null : value);
+    }
+}
+
+<div class="mb-3">
+    <label class="form-label">Category</label>
+    <select class="form-select" value="@DataService.SelectedCategory" @onchange="OnCategoryChanged">
+        <option value="">All</option>
+        @foreach (var c in DataService.Categories)
+        {
+            <option value="@c.NormalizedName">@c.Name</option>
+        }
+    </select>
+</div>

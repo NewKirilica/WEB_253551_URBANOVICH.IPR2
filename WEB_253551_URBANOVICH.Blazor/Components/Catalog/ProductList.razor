@@ -1,0 +1,49 @@
+@using WEB_253551_URBANOVICH.Blazor.Services
+@using WEB_253551_URBANOVICH.Domain.Entities
+
+@implements IDisposable
+
+@code {
+    [CascadingParameter] public IDataService DataService { get; set; } = default!;
+    [Parameter] public EventCallback<int> DishSelected { get; set; }
+
+    protected override void OnInitialized()
+    {
+        DataService.DataChanged += OnDataChanged;
+    }
+
+    private void OnDataChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => DataService.DataChanged -= OnDataChanged;
+
+    private async Task Select(int id) => await DishSelected.InvokeAsync(id);
+}
+
+@if (DataService.Dishes.Count == 0)
+{
+    <div class="alert alert-warning">No dishes found.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th style="width: 150px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in DataService.Dishes)
+            {
+                <tr>
+                    <td>@d.Name</td>
+                    <td>
+                        <button class="btn btn-outline-primary btn-sm" @onclick="() => Select(d.Id)">
+                            Details
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

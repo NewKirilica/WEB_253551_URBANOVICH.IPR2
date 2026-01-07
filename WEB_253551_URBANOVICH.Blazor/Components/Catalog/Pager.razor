@@ -1,0 +1,44 @@
+@using WEB_253551_URBANOVICH.Blazor.Services
+
+@implements IDisposable
+
+@code {
+    [CascadingParameter] public IDataService DataService { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        DataService.DataChanged += OnDataChanged;
+    }
+
+    private void OnDataChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => DataService.DataChanged -= OnDataChanged;
+
+    private async Task Go(int pageNo)
+    {
+        if (pageNo < 1 || pageNo > DataService.TotalPages) return;
+        await DataService.SetPageAsync(pageNo);
+    }
+}
+
+@if (DataService.TotalPages > 1)
+{
+    <nav aria-label="Pages">
+        <ul class="pagination">
+            <li class="page-item @(DataService.CurrentPage == 1 ? "disabled" : string.Empty)">
+                <button class="page-link" @onclick="() => Go(DataService.CurrentPage - 1)">Prev</button>
+            </li>
+
+            @for (int p = 1; p <= DataService.TotalPages; p++)
+            {
+                <li class="page-item @(p == DataService.CurrentPage ? "active" : string.Empty)">
+                    <button class="page-link" @onclick="() => Go(p)">@p</button>
+                </li>
+            }
+
+            <li class="page-item @(DataService.CurrentPage == DataService.TotalPages ? "disabled" : string.Empty)">
+                <button class="page-link" @onclick="() => Go(DataService.CurrentPage + 1)">Next</button>
+            </li>
+        </ul>
+    </nav>
+}

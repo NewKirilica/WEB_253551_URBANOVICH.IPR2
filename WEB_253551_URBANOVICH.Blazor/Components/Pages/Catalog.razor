@@ -1,0 +1,60 @@
+@page "/catalog"
+@attribute [StreamRendering(true)]
+@rendermode InteractiveServer
+
+@using WEB_253551_URBANOVICH.Blazor.Services
+@using WEB_253551_URBANOVICH.Domain.Entities
+@using WEB_253551_URBANOVICH.Blazor.Components.Catalog
+
+@implements IDisposable
+
+<PageTitle>Catalog</PageTitle>
+
+<CascadingValue Value="@DataService">
+    <h1>Catalog</h1>
+
+    <CategorySelector />
+
+    <ProductList DishSelected="@FindDish" />
+
+    <Pager />
+
+    <ProductDetails SelectedDish="@SelectedDish" />
+</CascadingValue>
+
+@code {
+    [Inject] public IDataService DataService { get; set; } = default!;
+
+    public Dish? SelectedDish { get; set; }
+
+    protected override void OnInitialized()
+    {
+        DataService.DataChanged += OnDataChanged;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await DataService.InitializeAsync();
+    }
+
+    private void OnDataChanged()
+    {
+        
+        if (SelectedDish is not null && DataService.Dishes.All(d => d.Id != SelectedDish.Id))
+        {
+            SelectedDish = null;
+        }
+
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        DataService.DataChanged -= OnDataChanged;
+    }
+
+    public void FindDish(int id)
+    {
+        SelectedDish = DataService.Dishes.FirstOrDefault(d => d.Id == id);
+    }
+}

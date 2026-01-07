@@ -1,0 +1,38 @@
+@using WEB_253551_URBANOVICH.Blazor.Services
+@using WEB_253551_URBANOVICH.Domain.Entities
+
+@implements IDisposable
+
+@code {
+    [CascadingParameter] public IDataService DataService { get; set; } = default!;
+    [Parameter] public Dish? SelectedDish { get; set; }
+
+    protected override void OnInitialized()
+    {
+        DataService.DataChanged += OnDataChanged;
+    }
+
+    private void OnDataChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => DataService.DataChanged -= OnDataChanged;
+}
+
+@if (SelectedDish is null)
+{
+    <div class="alert alert-secondary">Select a dish to see details.</div>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">@SelectedDish.Name</h5>
+            <p class="card-text">@SelectedDish.Description</p>
+            <div><strong>Price:</strong> @SelectedDish.Price</div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(SelectedDish.Image))
+        {
+            <img class="card-img-bottom" src="@SelectedDish.Image" alt="@SelectedDish.Name" />
+        }
+    </div>
+}
